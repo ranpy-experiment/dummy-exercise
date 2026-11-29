@@ -7,15 +7,16 @@ pub struct MinMovesEqualArray {}
 impl MinMovesEqualArray {
     fn min_moves_to_equal_array(&self, nums: Vec<i32>) -> i32 {
         let n: usize = nums.len();
-        let min_val: i32 = nums.iter().min().copied().unwrap_or(0);
-        let total_val: i32 = nums.iter().sum();
+        let min_val: i64 = nums.iter().map(|&num| i64::from(num)).min().unwrap_or(0);
+        let total_val: i64 = nums.iter().map(|&num| i64::from(num)).sum();
 
         /*
          * because all that you can do is increment
          * therefore, the min value needs to catch up
          * to the max, and then adjust for the collateral
          */
-        total_val - (n as i32 * min_val)
+        let res: i64 = total_val - (n as i64 * min_val);
+        i32::try_from(res).expect("result value exceedes i32 capacity")
     }
 }
 
