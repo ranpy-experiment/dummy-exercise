@@ -1,3 +1,4 @@
+pub mod input_message;
 pub mod print_res;
 pub mod scanner;
 
