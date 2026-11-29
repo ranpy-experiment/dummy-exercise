@@ -20,6 +20,11 @@ impl MaximumSaleItemsII {
 
         let mut picked_items: Vec<Item> = Vec::new();
         for item in items {
+            if MaximumSaleItemsII::can_be_had_for_free(&picked_items, &item) {
+                picked_items.push(item);
+                continue;
+            }
+
             if remaining_budget < item.price {
                 break;
             }
@@ -28,24 +33,25 @@ impl MaximumSaleItemsII {
             picked_items.push(item);
         }
 
-        let mut res: i32 = picked_items.len() as i32;
+        picked_items.len() as i32
+    }
+
+    fn can_be_had_for_free(picked_items: &Vec<Item>, current_item: &Item) -> bool {
         for item in picked_items {
-            for other_item in sorted_items.iter().rev() {
-                if MaximumSaleItemsII::is_eligible_for_free(item.clone(), other_item.clone()) {
-                    res += 1;
-                }
+            if MaximumSaleItemsII::is_eligible_for_free(item, current_item) {
+                return true;
             }
         }
 
-        res
+        return false;
     }
 
-    fn is_eligible_for_free(item_1: Item, item_2: Item) -> bool {
-        if item_1.index == item_2.index {
+    fn is_eligible_for_free(item_against: &Item, candidate_item: &Item) -> bool {
+        if item_against.index == candidate_item.index {
             return false;
         }
 
-        if item_2.factor % item_1.factor != 0 {
+        if candidate_item.factor % item_against.factor != 0 {
             return false;
         }
 
@@ -68,7 +74,7 @@ impl Solution for MaximumSaleItemsII {
 
         dmsg!("Enter the item details in order: ");
         for i in 0..n {
-            imsg!("Enter item {i}! details: ");
+            imsg!("Enter item {i} details: ");
             let item_tmp: Vec<i32> = sc.read_vec(2);
 
             let item: Item = Item {
